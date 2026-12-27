@@ -44,9 +44,11 @@ Limits: the internal parser handles only the YAML subset Unity writes for scene 
 
 The repository tests cover the built-in rules `USV001`–`USV004`, `GameObjectPath` construction, skipping and counting stripped prefab objects, `SceneFormatException` for binary scenes or a missing `%YAML 1.1` header, custom `ISceneRule` rules, `TagManagerReader.Read`, and `MetaIndex.FromDirectory`.
 
+The scene, `TagManager.asset` and `.cs.meta` inputs are text fixtures written by hand in the documented format. They were not produced by Unity. The usage example is compiled and run by `tests/ReadmeExampleTests.cs`, which contains a copy of the snippet, not a direct extraction of this file.
+
 ## What was not tested
 
-The Unity editor was never run; the library operates on text files only. Prefab expansion, repairs and binary scene serialization beyond format detection are out of scope.
+The Unity editor was never run, and no scene file saved by Unity was validated. The library operates on text files only. Prefab expansion, repairs and binary scene serialization beyond format detection are out of scope.
 
 ## How to verify
 
