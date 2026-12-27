@@ -1,0 +1,24 @@
+<!-- Factory-owned file: agents must not edit it. Dependencies are added by the factory
+     (its scripts/AddDependency tool) at exact versions; shared settings live in
+     Directory.Build.props. -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>Trysac.UnitySceneValidator</AssemblyName>
+    <RootNamespace>Trysac.UnitySceneValidator</RootNamespace>
+    <PackageId>Trysac.UnitySceneValidator</PackageId>
+    <Version>0.1.0</Version>
+    <Description>Validates Unity scene files from text without the editor: missing scripts, unnamed layers and physics objects without a collider</Description>
+    <Authors>Miguel Gomez</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/Trysac/u612-unity-scene-validator</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/Trysac/u612-unity-scene-validator</RepositoryUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+</Project>
