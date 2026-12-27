@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Added `SceneValidator` for Unity text scenes: detects missing scripts, unknown script GUIDs, unnamed layers, and Rigidbody without colliders. Includes `TagManagerReader`, `MetaIndex`, custom rule support, and `SceneFormatException` for non-text input.
 - Initial project structure from the factory utility template.

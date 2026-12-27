@@ -1,31 +1,29 @@
 # Architecture
 
-## Purpose
+## Overview
 
-`Trysac.UnitySceneValidator` is a small, dependency-free .NET library: Validates Unity scene files from text without the editor: missing scripts, unnamed layers and physics objects without a collider
+The library parses Unity scene files in text YAML format and builds an internal graph of GameObjects, Transforms and Components. Validation rules then traverse this graph to produce findings.
 
-## Shape
+## Key Components
 
-```text
-caller code --> namespace Trysac.UnitySceneValidator (src/)
-                    |
-                    +-- static classes with pure functions; no I/O, no global mutable state
-                    +-- internal helpers (optional)
-```
+- `SceneValidator`: public entry point that orchestrates parsing, rule execution and report creation.
+- `SceneParser` (internal): parses the YAML subset Unity writes into documents.
+- `SceneGraph` (internal): builds the object graph from parsed documents, resolving references by file ID.
+- `YamlNode`, `YamlScalar`, `YamlSequence`, `YamlMapping` (internal): YAML node types used by the parser.
+- Built-in rules: `USV001` (missing script), `USV002` (unknown script GUID), `USV003` (unnamed layer), `USV004` (`Rigidbody` without collider).
+- `ISceneRule`: custom rule contract for project-specific checks.
+- `TagManagerReader`: reads layer names from `ProjectSettings/TagManager.asset` text.
+- `MetaIndex`: indexes script GUIDs from `.cs.meta` files.
 
-- **Public API**: every `public` type and member of the assembly. `internal` types may change
-  without a major version.
-- **Errors**: invalid input throws an `ArgumentException` subclass of the library (such as
-  `BlankInputException`) documented with `<exception>`; null arguments throw
-  `ArgumentNullException`. The library never writes to the console or exits.
-- **Side effects**: none. If a feature needs I/O, accept a `Stream`, a `TextReader` or a small
-  interface instead of opening resources, and record the choice in an ADR.
+## Design Decisions
 
-## Quality contract
+- The parser is intentionally limited to the YAML constructs Unity writes for scenes; it is not a general YAML parser.
+- Findings are produced in file order.
+- Stripped prefab documents are skipped and counted in `SceneReport.SkippedPrefabObjects`.
+- The public API exposes read-only report data and does not reference `UnityEngine`.
 
-`scripts/Check/` is the single definition of the gates; `fabrica.json` tells the factory and CI how
-to run it. See [TESTING.md](TESTING.md).
+## Error Handling
 
-## Decisions
-
-Architecture decisions are recorded in [decisions/](decisions/) as numbered ADRs.
+- `SceneFormatException` indicates the input is not a Unity text scene (binary or missing `%YAML 1.1`).
+- Invalid input to public methods throws `ArgumentException` or `ArgumentNullException` as documented.
+- `MetaIndex.FromDirectory` throws `DirectoryNotFoundException` when the directory does not exist.

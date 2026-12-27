@@ -1,49 +1,65 @@
-# unity-scene-validator
+# Trysac.UnitySceneValidator
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![CI](https://github.com/Trysac/u612-unity-scene-validator/actions/workflows/ci.yml/badge.svg)](https://github.com/Trysac/u612-unity-scene-validator/actions/workflows/ci.yml)
+A .NET library that validates Unity scene files in text YAML format without opening the Unity editor. It reads the scene as text, so a CI job can find missing scripts (`USV001`), scripts with unknown GUIDs (`USV002`), unnamed layers (`USV003`), and `Rigidbody` objects without a collider (`USV004`).
 
-Validates Unity scene files from text without the editor: missing scripts, unnamed layers and physics objects without a collider
+## Installation
 
-## Problem
+The package is not published to a registry. Build and add it from the repository:
 
-Describe in two or three sentences the concrete problem this utility solves, who hits it, and what
-they do today without it. Replace this paragraph when the first real feature lands.
-
-## Install
-
-NuGet package `Trysac.UnitySceneValidator`. Until it is published to nuget.org, build it from a release
-tag with `dotnet pack src/Library.csproj`, then reference the package:
-
-```xml
-<PackageReference Include="Trysac.UnitySceneValidator" Version="0.1.0" />
+```bash
+dotnet pack src/Library.csproj -c Release -o ./nupkg
+dotnet add package Trysac.UnitySceneValidator --version 0.1.0 --source ./nupkg
 ```
-
-Requires .NET 10 or newer. No dependencies outside the base class library.
 
 ## Usage
 
 ```csharp
+using System.IO;
 using Trysac.UnitySceneValidator;
 
-// Normalize trims surrounding whitespace and lower-cases the text.
-var name = Text.Normalize("  Hello World "); // "hello world"
-
-// Blank input is rejected explicitly instead of returning an empty string.
-Text.Normalize("   "); // throws BlankInputException ("input is blank")
+var options = new SceneValidatorOptions
+{
+    LayerNames = TagManagerReader.Read(File.ReadAllText("ProjectSettings/TagManager.asset")),
+    KnownScriptGuids = MetaIndex.FromDirectory("Assets/Scripts").Guids
+};
+SceneReport report = SceneValidator.Validate(File.ReadAllText("Assets/Scenes/Main.unity"), options);
+foreach (var f in report.Findings) System.Console.WriteLine($"{f.RuleId}: {f.GameObjectPath} ({f.FileId}) {f.Message}");
 ```
 
-## Documentation
+## Public API
 
-- [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/decisions/)
-- [Testing](docs/TESTING.md) and [security](docs/SECURITY.md)
-- [Project record](docs/PROJECT.md) and [stack](docs/STACK.md)
-- [Changelog](CHANGELOG.md) and [contributing guide](CONTRIBUTING.md)
+- `SceneValidator.Validate(string sceneText, SceneValidatorOptions options)` returns `SceneReport`. It throws `ArgumentNullException` when `sceneText` is null and `SceneFormatException` with message `the scene is not in text format; use Force Text` when the input is binary or lacks the `%YAML 1.1` header.
+- `SceneValidatorOptions` carries `LayerNames` (layer index to name mapping), `KnownScriptGuids` (set of script GUIDs) and `CustomRules` (additional `ISceneRule` implementations).
+- `SceneReport` exposes `Findings` in file order and `SkippedPrefabObjects`.
+- `Finding` exposes `RuleId`, `GameObjectPath`, `FileId` and `Message`. `GameObjectPath` joins parent names with `/`, for example `Level/Enemies/Orc`.
+- `ISceneRule.Validate(GameObjectInfo)` returns findings for one GameObject. `GameObjectInfo` exposes `Name`, `Layer`, `Path`, `FileId` and `Components`; `ComponentInfo` exposes `ClassName`, `FileId`, `ScriptFileId` and `ScriptGuid`.
+- `TagManagerReader.Read(string tagManagerText)` parses `ProjectSettings/TagManager.asset` text into a layer index to name mapping.
+- `MetaIndex.FromDirectory(string directoryPath)` scans a directory recursively for `.cs.meta` files and exposes the found GUIDs in `Guids`. It throws `ArgumentNullException` for null, `ArgumentException` for empty input and `DirectoryNotFoundException` when the directory does not exist.
+
+Built-in rules: `USV001` for `MonoBehaviour` with `m_Script: {fileID: 0}`; `USV002` for a script GUID not in `KnownScriptGuids` (the finding includes the GUID); `USV003` when a layer has no name (layer 9 produces `layer 9 has no name`); `USV004` for a `Rigidbody` without a collider in the same object or its children.
+
+Limits: the internal parser handles only the YAML subset Unity writes for scene files; it is not a general YAML parser. Binary scenes are rejected. Documents marked `stripped` are skipped and counted in `report.SkippedPrefabObjects`. The library does not reference `UnityEngine`, open the editor, expand prefabs or repair scenes.
+
+## What was tested
+
+The repository tests cover the built-in rules `USV001`–`USV004`, `GameObjectPath` construction, skipping and counting stripped prefab objects, `SceneFormatException` for binary scenes or a missing `%YAML 1.1` header, custom `ISceneRule` rules, `TagManagerReader.Read`, and `MetaIndex.FromDirectory`.
+
+## What was not tested
+
+The Unity editor was never run; the library operates on text files only. Prefab expansion, repairs and binary scene serialization beyond format detection are out of scope.
 
 ## How to verify
 
-Run `make ci` from the repository root. It runs the same gate as the factory and CI, and it must pass before a pull request.
+```bash
+dotnet test Library.sln
+```
+
+The tests are deterministic and use no network.
+
+## Security
+
+Security notes: [docs/SECURITY.md](docs/SECURITY.md).
 
 ## License
 
-[MIT](LICENSE) (c) 2026 Miguel Gomez
+MIT
