@@ -8,7 +8,7 @@ public sealed class MetaIndex
     private readonly HashSet<string> _guids = new();
 
     /// <summary>GUIDs found in the scanned .cs.meta files.</summary>
-    public IReadOnlySet<string> Guids => _guids;
+    public ISet<string> Guids => _guids;
 
     private MetaIndex() { }
 
@@ -20,7 +20,7 @@ public sealed class MetaIndex
     /// <exception cref="DirectoryNotFoundException">The directory does not exist.</exception>
     public static MetaIndex FromDirectory(string directoryPath)
     {
-        ArgumentException.ThrowIfNullOrEmpty(directoryPath);
+        Guard.NotNullOrEmpty(directoryPath, nameof(directoryPath));
         if (!Directory.Exists(directoryPath))
         {
             throw new DirectoryNotFoundException($"Directory not found: {directoryPath}");
