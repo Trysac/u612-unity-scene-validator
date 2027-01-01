@@ -12,7 +12,7 @@ public static class TagManagerReader
     /// <exception cref="SceneFormatException">The text is not a valid YAML asset.</exception>
     public static Dictionary<int, string> Read(string tagManagerText)
     {
-        ArgumentNullException.ThrowIfNull(tagManagerText);
+        Guard.NotNull(tagManagerText, nameof(tagManagerText));
         var parser = new SceneParser();
         var documents = parser.Parse(tagManagerText);
         if (documents.Count == 0 || documents[0].Body.Children.Count == 0)

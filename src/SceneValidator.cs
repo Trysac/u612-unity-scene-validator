@@ -11,7 +11,7 @@ public static class SceneValidator
     /// <exception cref="SceneFormatException">The text is not a Unity text scene.</exception>
     public static SceneReport Validate(string sceneText, SceneValidatorOptions? options = null)
     {
-        ArgumentNullException.ThrowIfNull(sceneText);
+        Guard.NotNull(sceneText, nameof(sceneText));
         options ??= new SceneValidatorOptions();
 
         var parser = new Internal.SceneParser();
