@@ -295,8 +295,12 @@ public static class ToolRunner
 
     private static string Sha256Hex(byte[] bytes)
     {
+#if NET5_0_OR_GREATER
+        var hash = SHA256.HashData(bytes);
+#else
         using var sha = SHA256.Create();
         var hash = sha.ComputeHash(bytes);
+#endif
         var sb = new StringBuilder(hash.Length * 2);
         foreach (var b in hash)
         {

@@ -1,3 +1,5 @@
+using Xunit;
+
 namespace Trysac.UnitySceneValidator.Tests;
 
 public sealed class ProjectIndexTests

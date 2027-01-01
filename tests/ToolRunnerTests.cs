@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Xunit;
 
 namespace Trysac.UnitySceneValidator.Tests;
 
@@ -32,7 +33,7 @@ public sealed class ToolRunnerTests
 
         Assert.Equal(1, r.Code);
         Assert.Equal("fail", r.Verdict);
-        var finding = Assert.Single(r.Findings.Where(f => f.Severity == "error"));
+        var finding = Assert.Single(r.Findings, f => f.Severity == "error");
         Assert.Equal(rule, finding.Rule);
         Assert.Equal(JsonValueKind.Number, finding.ValueKind);
         Assert.Equal(JsonValueKind.Number, finding.LimitKind);

@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Xunit;
 
 namespace Trysac.UnitySceneValidator.Tests;
 
@@ -23,9 +24,9 @@ public sealed class TestProject : IDisposable
         return full;
     }
 
-    public void AddScript(string folder, string name, string guid)
+    public void AddScript(string folder, string name, string scriptId)
     {
-        Write(folder + "/" + name + ".cs.meta", "fileFormatVersion: 2\nguid: " + guid + "\nMonoImporter:\n");
+        Write(folder + "/" + name + ".cs.meta", "fileFormatVersion: 2\nguid: " + scriptId + "\nMonoImporter:\n");
     }
 
     public void Dispose()
