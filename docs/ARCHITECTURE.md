@@ -33,12 +33,12 @@ The library parses Unity scene files in text YAML format and builds an internal 
 | Part | Role |
 |---|---|
 | `SceneValidator` | Validates one scene text and returns findings `USV001` to `USV004`. |
-| `ProjectIndex` | One GUID index from the `.meta` files of `Assets`, `Packages` and `Library/PackageCache`; folders that do not exist are listed in `MissingFolders`. |
+| `ProjectIndex` | One GUID index from the `.meta` files of `Assets`, `Packages`, `Library/PackageCache` and the packages linked with `file:` in `Packages/manifest.json`; folders that do not exist are listed in `MissingFolders`. |
 | `ProjectLayers` | Reads the layer names of `ProjectSettings/TagManager.asset`. |
 | `ToolRunner` | The command logic: arguments, limits file, scene discovery, report and exit code. |
 | `ToolReport`, `ToolReportJson` | The `tool-report.v1` report and its JSON writer. |
 | `cli/Program.cs` | Thin entry point that calls `ToolRunner.Run`. |
-| `schemas/c5-tool-report.v1.schema.json` | The C5 schema; tests validate every report the runner writes against it with a small checker in `tests/SchemaTests.cs`. |
+| `schemas/c5-tool-report.v1.schema.json` | The C5 schema, a byte copy of the shared contract (SHA-256 `f02112787ac614e62a795cd60e159a6399c6a4866e74eb1d4458455fc00cd3a2`); tests validate every report the runner writes against it with a small checker in `tests/SchemaTests.cs`. |
 | `bench/` | Unity editor script and README to save real scenes; not compiled by dotnet. |
 
 ## Command

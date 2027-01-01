@@ -52,6 +52,48 @@ public sealed class ToolRunnerTests
     }
 
     [Fact]
+    public void ScriptGuidInAPackageLinkedFromOutsideTheProjectIsNotReported()
+    {
+        const string Guid = "0123456789abcdef0123456789abcdef";
+        string scene = TestSupport.ReadFixture("unknown-guid.scene.txt");
+        string used = System.Text.RegularExpressions.Regex.Match(scene, "m_Script:.*guid: ([0-9a-f]{32})").Groups[1].Value;
+        using var p = TestSupport.NewProject(scene.Replace(used, Guid, StringComparison.Ordinal));
+        using var outside = new TestProject();
+        outside.Write("Runtime/A.cs.meta", "fileFormatVersion: 2\nguid: " + Guid + "\n");
+        Assert.Contains(TestSupport.Run(p).Findings, f => f.Rule == "USV002");
+
+        string link = outside.Root.Replace('\\', '/');
+        p.Write("Packages/manifest.json", "{\"dependencies\":{\"com.acme.linked\":\"file:" + link + "\",\"com.acme.gone\":\"file:../gone\",\"com.acme.archive\":\"file:a.tgz\",\"com.acme.normal\":\"1.0.0\"}}");
+        var r = TestSupport.Run(p);
+
+        Assert.DoesNotContain(r.Findings, f => f.Rule == "USV002");
+        Assert.Contains(r.Findings, f => f.Rule == "project-folder-missing" && f.Message.Contains("Packages/com.acme.gone", StringComparison.Ordinal));
+        Assert.DoesNotContain(r.Findings, f => f.Message.Contains("com.acme.archive", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("--- !u!1 &", "--- !u!99999999999 &")]
+    [InlineData("m_Layer: 0", "m_Layer: 4294967296")]
+    public void NumberOutOfRangeIsASceneFormatFinding(string from, string to)
+    {
+        using var p = TestSupport.NewProject(TestSupport.ReadFixture("correct.scene.txt").Replace(from, to, StringComparison.Ordinal));
+
+        var r = TestSupport.Run(p);
+
+        Assert.Equal(1, r.Code);
+        Assert.Contains(r.Findings, f => f.Severity == "error" && f.Message.Contains("out of range", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void BrokenPackageManifestExitsTwo()
+    {
+        using var p = TestSupport.NewProject(TestSupport.ReadFixture("correct.scene.txt"));
+        p.Write("Packages/manifest.json", "{");
+
+        Assert.Equal(2, TestSupport.Run(p).Code);
+    }
+
+    [Fact]
     public void ScriptGuidOfAMissingPackageCacheIsReported()
     {
         string scene = TestSupport.ReadFixture("correct.scene.txt").Replace(TestSupport.PlayerGuid, TestSupport.CacheGuid, StringComparison.Ordinal);
@@ -133,13 +175,15 @@ public sealed class ToolRunnerTests
     }
 
     [Fact]
-    public void LimitAboveZeroStillReportsTheDefect()
+    public void FindingsWithinALimitAreReportedAsInfo()
     {
         using var p = TestSupport.NewProject(TestSupport.ReadFixture("unnamed-layer.scene.txt"));
         var r = TestSupport.Run(p, null, "{\"USV001\":0,\"USV002\":0,\"USV003\":1,\"USV004\":0}");
 
-        Assert.Equal(1, r.Code);
-        Assert.Contains(r.Findings, f => f.Rule == "USV003" && f.Severity == "error");
+        Assert.Equal(0, r.Code);
+        var f = Assert.Single(r.Findings, x => x.Rule == "USV003");
+        Assert.Equal("info", f.Severity);
+        Assert.Equal("1 finding(s) of USV003 within the limit of 1", f.Message);
     }
 
     [Fact]
@@ -166,14 +210,14 @@ public sealed class ToolRunnerTests
     }
 
     [Fact]
-    public void SceneOutsideTheProjectKeepsItsFullPath()
+    public void SceneOutsideTheProjectIsReportedByFileNameWithoutTheLocalFolder()
     {
         using var p = TestSupport.NewProject("x");
         using var outside = new TestProject();
         string scene = outside.Write("s.unity", TestSupport.ReadFixture("correct.scene.txt"));
         var r = TestSupport.Run(p, new List<string> { "--scene", scene });
 
-        Assert.Equal(scene.Replace('\\', '/'), Assert.Single(r.InputPaths));
+        Assert.Equal("s.unity", Assert.Single(r.InputPaths));
     }
 
     [Theory]
@@ -182,6 +226,8 @@ public sealed class ToolRunnerTests
     [InlineData("--project")]
     [InlineData("--project|x")]
     [InlineData("--project|x|--limits|y")]
+    [InlineData("--project|--limits|--json|r.json")]
+    [InlineData("--project|x|--limits|--json|r.json")]
     public void UsageErrorsExitTwo(string joined)
     {
         using var so = new StringWriter();

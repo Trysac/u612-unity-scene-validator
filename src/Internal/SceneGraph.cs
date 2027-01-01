@@ -175,7 +175,17 @@ internal sealed class SceneGraph
 
     private static int? GetInt(YamlMapping mapping, string key)
     {
-        return GetLong(mapping, key) is long val ? (int)val : null;
+        if (GetLong(mapping, key) is not long val)
+        {
+            return null;
+        }
+
+        if (val < int.MinValue || val > int.MaxValue)
+        {
+            throw new SceneFormatException("the scene has a value of " + key + " out of range");
+        }
+
+        return (int)val;
     }
 
     private static long? GetLong(YamlMapping mapping, string key)
@@ -191,7 +201,7 @@ internal sealed class SceneGraph
             }
             else if (node is YamlMapping map && map.Children.TryGetValue("fileID", out var fileIdNode) && fileIdNode is YamlScalar fileScalar)
             {
-                if (long.TryParse(fileScalar.Value, out long val))
+                if (long.TryParse(fileScalar.Value, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out long val))
                 {
                     return val;
                 }

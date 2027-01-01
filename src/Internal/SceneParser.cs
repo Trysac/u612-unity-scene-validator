@@ -46,8 +46,12 @@ internal sealed class SceneParser
                 throw new SceneFormatException();
             }
 
-            var classId = int.Parse(match.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
-            var anchor = long.Parse(match.Groups[2].Value, System.Globalization.CultureInfo.InvariantCulture);
+            if (!int.TryParse(match.Groups[1].Value, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int classId)
+                || !long.TryParse(match.Groups[2].Value, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out long anchor))
+            {
+                throw new SceneFormatException("the scene has an object header with a number out of range");
+            }
+
             bool isStripped = headerLine.Contains("stripped", StringComparison.OrdinalIgnoreCase);
 
             index++; // move past header

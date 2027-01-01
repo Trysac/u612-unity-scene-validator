@@ -27,6 +27,9 @@ at the first failure.
 | Path | Content |
 |---|---|
 | `src/` | The library (`Library.csproj`, assembly `Trysac.UnitySceneValidator`); its public types are the public API. |
+| `cli/` | The `unity-scene-validator` console command; its logic is `src/ToolRunner.cs`. |
+| `schemas/` | Byte copy of the C5 `tool-report.v1` contract; never edit it here. |
+| `bench/` | Unity editor script that saves real scenes; not compiled by dotnet. |
 | `tests/` | xUnit tests (`*Tests.cs`) and FsCheck property tests (`Library.Tests.csproj`). |
 | `tests/fixtures/` | Optional fixtures and golden files used by tests (copied next to the test assembly). |
 | `scripts/` | The single definition of the quality gates (`Check/`) and the factory's dependency tool. |

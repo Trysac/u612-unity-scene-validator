@@ -1,6 +1,6 @@
 # Command logic in the library with a per-rule limits file
 
-Status: accepted (generated, pending human review)
+Status: accepted (generated, then corrected in review)
 
 ## Context
 
@@ -8,7 +8,7 @@ The validator needs a console command that writes a tool-report.v1 report, and a
 
 ## Decision
 
-Put the command logic in ToolRunner (src/) and keep cli/Program.cs as a call to it. ProjectIndex builds one GUID set from the three folders and lists the folders that do not exist, which become info findings. The limits file is a flat JSON object of maximum counts per rule; a rule missing from it gives a no-limit error finding. The report is written with Utf8JsonWriter and checked by tests against the C5 schema file. Usage and configuration errors exit 2 without writing a report.
+Put the command logic in ToolRunner (src/) and keep cli/Program.cs as a call to it. ProjectIndex builds one GUID set from the three folders, plus the packages that Packages/manifest.json links with `file:`, and lists the folders that do not exist, which become info findings. The limits file is a flat JSON object of maximum counts per rule; a rule missing from it gives a no-limit error finding, and findings within a limit are kept as info findings so the report never hides them. A scene outside the project is named by its file name, because the report may be published and a full path exposes the local folder. The report is written with Utf8JsonWriter and checked by tests against the C5 schema file. Usage and configuration errors exit 2 without writing a report.
 
 ## Consequences
 

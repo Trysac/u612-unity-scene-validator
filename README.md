@@ -26,6 +26,20 @@ SceneReport report = SceneValidator.Validate(File.ReadAllText("Assets/Scenes/Mai
 foreach (var f in report.Findings) System.Console.WriteLine($"{f.RuleId}: {f.GameObjectPath} ({f.FileId}) {f.Message}");
 ```
 
+## Command
+
+```bash
+dotnet run --project cli -- --project <UnityProject> --limits limits.json --json report.json [--scene <file>]...
+```
+
+- Without `--scene` it validates every `*.unity` under `Assets`. `--scene` can be repeated, and a relative path is resolved from the current folder, not from `--project`.
+- `limits.json` gives the number of findings allowed per scene for each rule, for example `{"USV001":0,"USV002":0,"USV003":0,"USV004":0}`. A rule without a limit is an error. Findings within a limit are reported as `info`.
+- Script GUIDs come from the `.meta` files of `Assets`, `Packages`, `Library/PackageCache` and the packages that `Packages/manifest.json` links with `file:`. Open the project in Unity once before the check: without `Library/PackageCache`, scripts of official packages are reported as `USV002`.
+- Deleting a script leaves its GUID in the scene, so it is reported as `USV002`. `USV001` is only a script reference with `fileID: 0`.
+- The report follows `schemas/c5-tool-report.v1.schema.json`. A scene outside the project is named by its file name only.
+
+Exit codes: 0 pass, 1 at least one error finding, 2 usage or configuration error, 3 no scene to check.
+
 ## Public API
 
 - `SceneValidator.Validate(string sceneText, SceneValidatorOptions options)` returns `SceneReport`. It throws `ArgumentNullException` when `sceneText` is null and `SceneFormatException` with message `the scene is not in text format; use Force Text` when the input is binary or lacks the `%YAML 1.1` header.
@@ -42,13 +56,13 @@ Limits: the internal parser handles only the YAML subset Unity writes for scene 
 
 ## What was tested
 
-The repository tests cover the built-in rules `USV001`–`USV004`, `GameObjectPath` construction, skipping and counting stripped prefab objects, `SceneFormatException` for binary scenes or a missing `%YAML 1.1` header, custom `ISceneRule` rules, `TagManagerReader.Read`, and `MetaIndex.FromDirectory`.
+The repository tests cover the built-in rules `USV001`–`USV004`, `GameObjectPath` construction, skipping and counting stripped prefab objects, `SceneFormatException` for binary scenes or a missing `%YAML 1.1` header, custom `ISceneRule` rules, `TagManagerReader.Read`, `MetaIndex.FromDirectory`, and the command with its exit codes and report schema.
 
-The scene, `TagManager.asset` and `.cs.meta` inputs are text fixtures written by hand in the documented format. They were not produced by Unity. The usage example is compiled and run by `tests/ReadmeExampleTests.cs`, which contains a copy of the snippet, not a direct extraction of this file.
+The scene, `TagManager.asset` and `.cs.meta` inputs are text fixtures written by hand in the documented format. They were not produced by Unity. Apart from the tests, the command was run on five scenes saved by Unity 6000.3.27f1 with `bench/MakeScenes.cs`: the correct one passed, and each of the others gave only its own rule. The usage example is compiled and run by `tests/ReadmeExampleTests.cs`, which contains a copy of the snippet, not a direct extraction of this file.
 
 ## What was not tested
 
-The Unity editor was never run, and no scene file saved by Unity was validated. The library operates on text files only. Prefab expansion, repairs and binary scene serialization beyond format detection are out of scope.
+No other Unity version was tried, and no scene of a real game was validated. The library operates on text files only. Prefab expansion, repairs and binary scene serialization beyond format detection are out of scope.
 
 ## How to verify
 

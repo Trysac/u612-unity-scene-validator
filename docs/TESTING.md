@@ -21,6 +21,7 @@ Test files live in `tests/` in the namespace `Trysac.UnitySceneValidator.Tests`:
 - `SceneValidatorTests.cs` — `SceneValidator.Validate`, built-in rules `USV001`–`USV004`, `GameObjectPath` construction, stripped prefab skipping and counting, `SceneFormatException`, and custom `ISceneRule` rules.
 - `TagManagerReaderTests.cs` — `TagManagerReader.Read` and layer name parsing.
 - `MetaIndexTests.cs` — `MetaIndex.FromDirectory`, `.cs.meta` GUID scanning, and argument/directory errors.
+- `ToolRunnerTests.cs` — the command: limits, project index with linked packages, report contents, exit codes 0–3, and one launch of the real executable.
 - `ReadmeExampleTests.cs` — the README usage example.
 
 The test project is `tests/Library.Tests.csproj` and uses xUnit; the project references FsCheck.Xunit.

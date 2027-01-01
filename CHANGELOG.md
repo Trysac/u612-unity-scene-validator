@@ -9,7 +9,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- Add a project-wide GUID index (Assets, Packages, Library/PackageCache), the `unity-scene-validator` command writing a `tool-report.v1` JSON with exit codes 0-3, the C5 schema, text fixtures and the Unity 6000.3 `bench/MakeScenes.cs` script.
+- Add a project-wide GUID index (Assets, Packages, Library/PackageCache and the packages linked with `file:`), the `unity-scene-validator` command writing a `tool-report.v1` JSON with exit codes 0-3, the C5 schema, text fixtures and the Unity 6000.3 `bench/MakeScenes.cs` script. Findings within a limit are reported as `info`, and a scene outside the project is named by its file name only.
 - Added `SceneValidator` for Unity text scenes: detects missing scripts, unknown script GUIDs, unnamed layers, and Rigidbody without colliders. Includes `TagManagerReader`, `MetaIndex`, custom rule support, and `SceneFormatException` for non-text input.
 - The library targets netstandard2.1 as well as net10.0, so a Unity project can reference it.
 - Add the `cli/` console project that builds the `unity-scene-validator` executable.

@@ -46,7 +46,7 @@ public static class ToolRunner
         {
             return Execute(args, stdout, clock);
         }
-        catch (Exception ex) when (ex is ArgumentException || ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException || ex is FormatException || ex is OverflowException || ex is RegexMatchTimeoutException)
+        catch (Exception ex) when (ex is ArgumentException || ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException || ex is NotSupportedException || ex is FormatException || ex is OverflowException || ex is RegexMatchTimeoutException)
         {
             stderr.WriteLine("error: " + ToolReportJson.Clip(ex.Message, 200));
             stderr.WriteLine(Usage);
@@ -128,6 +128,12 @@ public static class ToolRunner
             {
                 bool hasLimit = limits.TryGetValue(group.Key, out long max);
                 long count = group.LongCount();
+                if (count <= max)
+                {
+                    string allowed = count.ToString(CultureInfo.InvariantCulture) + " finding(s) of " + group.Key + " within the limit of " + max.ToString(CultureInfo.InvariantCulture);
+                    findings.Add(new ReportFinding(group.Key, ReportFinding.Info, rel, count, max, allowed));
+                    continue;
+                }
 
                 foreach (var f in group)
                 {
@@ -189,6 +195,11 @@ public static class ToolRunner
             }
 
             string value = args[++i];
+            if (value.StartsWith("--", StringComparison.Ordinal))
+            {
+                throw new ArgumentException("missing value for " + name);
+            }
+
             if (name == "--project")
             {
                 o.Project = value;
@@ -284,7 +295,7 @@ public static class ToolRunner
         string rel = Path.GetRelativePath(root, full);
         if (rel.StartsWith("..", StringComparison.Ordinal) || Path.IsPathRooted(rel))
         {
-            rel = full;
+            rel = Path.GetFileName(full);
         }
 
         return rel.Replace('\\', '/');
