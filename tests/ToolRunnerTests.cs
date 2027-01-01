@@ -133,13 +133,13 @@ public sealed class ToolRunnerTests
     }
 
     [Fact]
-    public void LimitAllowingTheCountPasses()
+    public void LimitAboveZeroStillReportsTheDefect()
     {
         using var p = TestSupport.NewProject(TestSupport.ReadFixture("unnamed-layer.scene.txt"));
         var r = TestSupport.Run(p, null, "{\"USV001\":0,\"USV002\":0,\"USV003\":1,\"USV004\":0}");
 
-        Assert.Equal(0, r.Code);
-        Assert.DoesNotContain(r.Findings, f => f.Rule == "USV003");
+        Assert.Equal(1, r.Code);
+        Assert.Contains(r.Findings, f => f.Rule == "USV003" && f.Severity == "error");
     }
 
     [Fact]

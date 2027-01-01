@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace Trysac.UnitySceneValidator;
 
@@ -45,7 +46,7 @@ public static class ToolRunner
         {
             return Execute(args, stdout, clock);
         }
-        catch (Exception ex) when (ex is ArgumentException || ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException)
+        catch (Exception ex) when (ex is ArgumentException || ex is IOException || ex is UnauthorizedAccessException || ex is InvalidDataException || ex is FormatException || ex is OverflowException || ex is RegexMatchTimeoutException)
         {
             stderr.WriteLine("error: " + ToolReportJson.Clip(ex.Message, 200));
             stderr.WriteLine(Usage);
@@ -127,10 +128,6 @@ public static class ToolRunner
             {
                 bool hasLimit = limits.TryGetValue(group.Key, out long max);
                 long count = group.LongCount();
-                if (count <= max)
-                {
-                    continue;
-                }
 
                 foreach (var f in group)
                 {
