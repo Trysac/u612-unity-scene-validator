@@ -80,7 +80,7 @@ public static class ToolReportJson
     private static string Required(string value, int max, string name)
     {
         string clipped = Clip(value, max);
-        if (clipped.Length == 0)
+        if (clipped.Trim().Length == 0)
         {
             throw new ArgumentException(name + " must not be empty");
         }
