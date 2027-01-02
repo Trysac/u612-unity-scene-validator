@@ -1,0 +1,24 @@
+{
+  "tool": "unity-scene-validator",
+  "tool_version": "0.1.0",
+  "date": "2027-01-02T01:54:44Z",
+  "inputs": [
+    {
+      "path": "Assets/Scenes/Bench/usv002-unknown-guid.unity",
+      "sha256": "7e693bc4a436e50d6b5b69f3a29bc818a8a057b91bb3cc96b291af1a828f6b0b"
+    }
+  ],
+  "config_sha256": "264e1ce4d033e4e9f44386ff3853f32b1a2b910ffdf3706c9f048ffe0ac766c4",
+  "verdict": "fail",
+  "findings": [
+    {
+      "rule": "USV002",
+      "severity": "error",
+      "subject": "Assets/Scenes/Bench/usv002-unknown-guid.unity:Subject",
+      "value": 1,
+      "limit": 0,
+      "message": "unknown script GUID: 8f2f05b97c877f143a262e5202b006dd"
+    }
+  ],
+  "summary": "1 scene(s) checked, 1 error(s), 0 info; verdict fail"
+}

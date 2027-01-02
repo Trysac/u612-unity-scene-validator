@@ -1,0 +1,24 @@
+{
+  "tool": "unity-scene-validator",
+  "tool_version": "0.1.0",
+  "date": "2027-01-02T01:54:50Z",
+  "inputs": [
+    {
+      "path": "Assets/Scenes/Bench/usv004-rigidbody-no-collider.unity",
+      "sha256": "63b8a6e53606aca045d97bfb6833c4716cce0fa9177c0741871c7e44fcabe91e"
+    }
+  ],
+  "config_sha256": "264e1ce4d033e4e9f44386ff3853f32b1a2b910ffdf3706c9f048ffe0ac766c4",
+  "verdict": "fail",
+  "findings": [
+    {
+      "rule": "USV004",
+      "severity": "error",
+      "subject": "Assets/Scenes/Bench/usv004-rigidbody-no-collider.unity:Subject",
+      "value": 1,
+      "limit": 0,
+      "message": "Rigidbody without any collider"
+    }
+  ],
+  "summary": "1 scene(s) checked, 1 error(s), 0 info; verdict fail"
+}

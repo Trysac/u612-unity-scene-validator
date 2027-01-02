@@ -1,5 +1,7 @@
 # Trysac.UnitySceneValidator
 
+> **Level: L2.** Tested on 2027-01-01 with Unity 6000.3.27f1 with URP, on Windows. CI does not run the engine. Cases, results and limits: [evidence/2027-01-01](evidence/2027-01-01/README.md).
+
 A .NET library that validates Unity scene files in text YAML format without opening the Unity editor. It reads the scene as text, so a CI job can find missing scripts (`USV001`), scripts with unknown GUIDs (`USV002`), unnamed layers (`USV003`), and `Rigidbody` objects without a collider (`USV004`).
 
 ## Installation
