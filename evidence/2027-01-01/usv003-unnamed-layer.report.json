@@ -1,0 +1,24 @@
+{
+  "tool": "unity-scene-validator",
+  "tool_version": "0.1.0",
+  "date": "2027-01-02T01:54:47Z",
+  "inputs": [
+    {
+      "path": "Assets/Scenes/Bench/usv003-unnamed-layer.unity",
+      "sha256": "ef339ea6935626c9a9f8f1d7e5357d4eba92dda389966f988e06e1e91124a6fd"
+    }
+  ],
+  "config_sha256": "264e1ce4d033e4e9f44386ff3853f32b1a2b910ffdf3706c9f048ffe0ac766c4",
+  "verdict": "fail",
+  "findings": [
+    {
+      "rule": "USV003",
+      "severity": "error",
+      "subject": "Assets/Scenes/Bench/usv003-unnamed-layer.unity:Subject",
+      "value": 1,
+      "limit": 0,
+      "message": "layer 9 has no name"
+    }
+  ],
+  "summary": "1 scene(s) checked, 1 error(s), 0 info; verdict fail"
+}

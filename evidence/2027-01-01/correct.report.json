@@ -1,0 +1,15 @@
+{
+  "tool": "unity-scene-validator",
+  "tool_version": "0.1.0",
+  "date": "2027-01-02T01:54:40Z",
+  "inputs": [
+    {
+      "path": "Assets/Scenes/Bench/correct.unity",
+      "sha256": "465b8773ac8e782220dcc6a689d286dd840022963b6002a688a84ffab34c9c5c"
+    }
+  ],
+  "config_sha256": "264e1ce4d033e4e9f44386ff3853f32b1a2b910ffdf3706c9f048ffe0ac766c4",
+  "verdict": "pass",
+  "findings": [],
+  "summary": "1 scene(s) checked, 0 error(s), 0 info; verdict pass"
+}

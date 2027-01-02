@@ -1,0 +1,24 @@
+{
+  "tool": "unity-scene-validator",
+  "tool_version": "0.1.0",
+  "date": "2027-01-02T01:54:43Z",
+  "inputs": [
+    {
+      "path": "Assets/Scenes/Bench/usv001-missing-script.unity",
+      "sha256": "3c0ec23007197f9beed80d081cf5d9bcf831e008a82e4d86f330f7eb745a20a6"
+    }
+  ],
+  "config_sha256": "264e1ce4d033e4e9f44386ff3853f32b1a2b910ffdf3706c9f048ffe0ac766c4",
+  "verdict": "fail",
+  "findings": [
+    {
+      "rule": "USV001",
+      "severity": "error",
+      "subject": "Assets/Scenes/Bench/usv001-missing-script.unity:Subject",
+      "value": 1,
+      "limit": 0,
+      "message": "missing script reference"
+    }
+  ],
+  "summary": "1 scene(s) checked, 1 error(s), 0 info; verdict fail"
+}
